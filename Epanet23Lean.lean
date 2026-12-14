@@ -20,3 +20,4 @@ import Epanet23Lean.S18_TankCurve
 import Epanet23Lean.S19_WallAndMM
 import Epanet23Lean.S20_PdaConverged
 import Epanet23Lean.S21_FifoLifo
+import Epanet23Lean.S22_GgaMatrix

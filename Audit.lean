@@ -39,3 +39,6 @@ import Epanet23Lean
 #print axioms Epanet23.PdaConverged.monotone
 #print axioms Epanet23.FifoLifo.fifo_volume_closes
 #print axioms Epanet23.FifoLifo.fifo_stale_full_discards
+#print axioms Epanet23.GgaMatrix.assembled_eq_Q
+#print axioms Epanet23.GgaMatrix.Q_definite
+#print axioms Epanet23.GgaMatrix.Q_pos

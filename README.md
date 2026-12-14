@@ -3,7 +3,7 @@
 [![Lean proofs](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml)
 
 Lean 4 proofs about the hydraulic core of **EPANET 2.3** (OpenWaterAnalytics/EPANET, tag `v2.3`).
-Core Lean only, no Mathlib: 22 files, 163 theorems and lemmas, about 2,900 lines. A clean build takes about 10 seconds.
+Core Lean only, no Mathlib: 23 files, 170 theorems and lemmas, about 3,050 lines. A clean build takes about 10 seconds.
 No `sorry`. No axioms beyond Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`); some theorems use fewer or none. `Audit.lean` prints them.
 
 Part of the SWMM-in-Lean set (SWMM 1, EXTRAN III, SWMM 4, SWMM 5, SWMM5+, SWMM 6). This is the first one for the drinking-water engine.
@@ -44,6 +44,7 @@ GitHub Actions (`.github/workflows/lean.yml`) rebuilds every stage on the pinned
 | 19 | `S19_WallAndMM.lean` | `wallrate`, `bulkrate` | The zero-order wall rate has kw's sign and size min(\|kw\|, c·kf), so it is mass-transfer limited and vanishes at c = 0. Michaelis-Menten growth is the saturating kb·c/(CL + c), between 0 and kb. Decay kb·c/(CL − c) stops (rate 0) above CL. At exactly c = CL the TINY guard sends the potential to CL·10⁶; that is outside the documented CL > c precondition. |
 | 20 | `S20_PdaConverged.lean` | `pdaconverged` | The reference demand in the convergence test is Wagner's law with no step at Pmin or Preq. It never divides by zero and never decreases as pressure rises, so a demand that passes is within QTOL of a continuous, monotone law. |
 | 21 | `S21_FifoLifo.lean` | `tankmix3`, `tankmix4` | The volume balance always closes. With the stale hydraulic "full" test, a filling step that fits stores nothing and books vnet as overflow (review WQ-03, confirmed). Testing the segment volume, as the dev repair does, stores it. |
+| 22 | `S22_GgaMatrix.lean` | `linkcoeffs` (hydcoeffs.c), `linsolve` (smatrix.c) | Each link's assembled contribution to xᵀAx is P·(x̂f − x̂t)², with fixed heads pinned to 0, in all four junction/fixed cases. The GGA matrix is positive semidefinite when every P > 0. It is **positive definite** when every junction reaches a tank or reservoir through open links (a rooted spanning forest). So the `diagj <= 0.0` stop in `linsolve` can then only come from round-off, closed or zero-P links, or a part of the network cut off from every fixed head. That Cholesky meets no non-positive pivot on a positive definite matrix is standard linear algebra and is not re-proved here. |
 
 ## Findings and their upstream status
 
@@ -160,7 +161,7 @@ Compiled v2.3.5, SI, curve depth 0/2/4/6 m → volume 0/200/100/300 m³, tank fi
 - Stage 1 positivity assumes fa ≥ 1/25 and 0 < fb ≤ 2fa. These are checked numerically for relative roughness 0–0.2, with fb > 0 up to 3.
 - Rationals, not IEEE doubles. Rounding is not modelled, except for the NaN behaviour in Stage 5.
 - The uniqueness theorem covers links whose head loss strictly increases. It does not cover PRV/PSV/FCV, check valves, closed links, or tank and rule dynamics. It says nothing about GGA convergence, only that the answer is unique.
-- Not modelled: the GGA linear solver itself (sparse Cholesky, node reordering), water-quality source types and the Lagrangian step-size choice, energy and cost reporting, the input parser, the toolkit API, and the binary output file. FIFO/LIFO is modelled at the volume-bookkeeping level, not segment by segment.
+- Not modelled: the Cholesky factorization and node reordering themselves (Stage 22 proves the matrix they receive is positive definite), water-quality source types and the Lagrangian step-size choice, energy and cost reporting, the input parser, the toolkit API, and the binary output file. FIFO/LIFO is modelled at the volume-bookkeeping level, not segment by segment.
 
 ## Layout
 
@@ -187,6 +188,7 @@ Epanet23Lean/S18_TankCurve         Stage 18
 Epanet23Lean/S19_WallAndMM         Stage 19
 Epanet23Lean/S20_PdaConverged      Stage 20
 Epanet23Lean/S21_FifoLifo          Stage 21
+Epanet23Lean/S22_GgaMatrix         Stage 22
 Audit.lean                         axiom audit
 crosscheck/                        constants, hypothesis ranges, pump step size, leakage, PCV, rule, comparison, FIFO and volume-curve C harnesses + .inp files, outputs for v2.3, v2.3.5 and dev, F6_fix.patch
 ```
