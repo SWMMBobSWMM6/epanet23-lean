@@ -1,5 +1,7 @@
 # epanet23-lean
 
+[![Lean proofs](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml)
+
 Lean 4 proofs about the hydraulic core of **EPANET 2.3** (OpenWaterAnalytics/EPANET, tag `v2.3`).
 Core Lean only, no Mathlib: 18 files, 146 theorems and lemmas, about 2,400 lines. A clean build takes under 10 seconds.
 No `sorry`. No axioms beyond Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`); some theorems use fewer or none. `Audit.lean` prints them.
@@ -12,6 +14,10 @@ Part of the SWMM-in-Lean set (SWMM 1, EXTRAN III, SWMM 4, SWMM 5, SWMM5+, SWMM 6
 lake build              # toolchain pinned in lean-toolchain (leanprover/lean4:v4.37.0-rc2)
 lake env lean Audit.lean
 ```
+
+### Checked on every push
+
+GitHub Actions (`.github/workflows/lean.yml`) rebuilds every stage on the pinned toolchain. It fails the build if any source file contains `sorry` or `admit`, or if any audited theorem depends on an axiom beyond Lean's standard three (`scripts/check_axioms.py`). A second, informational job tries the latest stable Lean, v4.37.0.
 
 ## What is proved
 
