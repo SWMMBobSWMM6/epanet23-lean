@@ -1,7 +1,7 @@
 # epanet23-lean
 
 Lean 4 proofs about the hydraulic core of **EPANET 2.3** (OpenWaterAnalytics/EPANET, tag `v2.3`).
-Core Lean only, no Mathlib: 16 files, 134 theorems and lemmas, about 2,200 lines. A clean build takes under 10 seconds.
+Core Lean only, no Mathlib: 18 files, 146 theorems and lemmas, about 2,400 lines. A clean build takes under 10 seconds.
 No `sorry`. No axioms beyond Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`); some theorems use fewer or none. `Audit.lean` prints them.
 
 Part of the SWMM-in-Lean set (SWMM 1, EXTRAN III, SWMM 4, SWMM 5, SWMM5+, SWMM 6). This is the first one for the drinking-water engine.
@@ -32,6 +32,8 @@ lake env lean Audit.lean
 | 13 | `S13_Transport.lean` | `evalnodeinflow`, `evalnodeoutflow`, `findnodequal` (qualroute.c) | Draining segments conserves volume and mass, and delivers exactly \|q\|·Δt whenever the link holds that much. With topological order (push upstream, then drain), a pipe keeps its volume even when a step moves more than the pipe holds. Segment merging conserves mass and moves each concentration by less than Ctol. Junction mixing never exceeds the largest inflow concentration. |
 | 14 | `S14_EventTiming.lean` | `controltimestep`, `tanktimestep`, `controls`, `tanklevels` | ROUND puts a step within half a second of a level event, and the controls' one-second window (`vplus = \|q\|`) always catches it: at the end of the step, or at once when ROUND gives 0. No level control or tank-full event is skipped. With the stock V − q empty test, a draining tank left just above empty is neither snapped nor given a shorter next step. That is the mechanism behind SIM-01. |
 | 15 | `S15_Rules.lean` | `evalpremises`, `checktime`, `onactionlist` (rules.c), `ruletimestep` | The premise loop computes an AND of OR-groups, so OR binds tighter than AND, as the manual states. The early `return FALSE` never changes the answer. Rule-check windows tile the clock, so `SYSTEM TIME = x` fires exactly once for every x after the start. On conflicting actions for a link, the highest priority wins and ties keep the earlier rule. **F5:** the start time is in no window. |
+| 16 | `S16_RuleCompare.lean` | `checkvalue` (rules.c) | **F6:** the tolerance signs are swapped between `<`/`<=` and `>`/`>=`. At the setting, `<` and `>` both hold, while `<=` and `>=` both fail. The repair is a sound comparison: strict implies non-strict, `<` and `>` exclude each other, it is exact outside the ±tol band, and it is proved and run in C. |
+| 17 | `S17_PdaDemand.lean` | `demandheadloss` (hydcoeffs.c) | The PDA virtual link's head loss is exactly the inverted Wagner law, its gradient is the true derivative and positive, and with the barriers it is strictly increasing, so Stage 4's uniqueness covers pressure-driven demands. Review SIM-14's coefficient/update mismatch (v2.3.5) is confirmed. |
 
 ## Findings and their upstream status
 
@@ -44,6 +46,7 @@ Checked against every 2.3 release tag (v2.3 to v2.3.5, Feb 2026), the `dev` bran
 | F3 | PCV extrapolation aims at (1, 1), not (100, 100) | v2.3 – v2.3.5 | fixed, unreleased | Yes, SIM-13 (fixed in 8040ec6, 4 Oct 2026) |
 | F4 | Tank "empty" snap uses V − q | v2.3 – v2.3.5 | fixed, unreleased | Yes, SIM-01 / #936 (fixed by PR #940, 1 Oct 2026) |
 | F5 | No rule is evaluated at the start time; `SYSTEM TIME = 0` never fires | v2.3 – v2.3.5 | **still present** | **No: new** (the manual is silent; may be by design) |
+| F6 | Rule value comparisons: `<`/`<=` and `>`/`>=` tolerances swapped | every version since the 2014 first commit (inherited from 2.0) | **still present** | **No: new** |
 
 **F1 — pump low-flow branch (hydcoeffs.c 890-898).** The code as it stands in v2.3.5 and `dev`:
 
@@ -109,13 +112,35 @@ rules->Time1 = time->Htime - dt + 1;
 
 The clock advances before the first check, and the window starts at `Htime − dt + 1`, so time 0 (more generally, the start of each run) is never inside a window. Compiled v2.3.5 and `dev`, 6-minute rule step, SI: `IF SYSTEM TIME = 0 THEN PIPE P1 STATUS IS CLOSED` never acts, while `= 1` (hour) acts at 3600 s. `IF SYSTEM TIME < 1` first acts at 360 s, so the first rule step runs as if the rule were false. The manual's [RULES] and [TIMES] text does not say whether rules are checked at the start. Initial settings belong in [STATUS], so this may be intended. It is worth one sentence in the manual, or a `checkrules` call at time 0.
 
+**F6 — rule value comparisons (rules.c checkvalue).** The code as it stands in v2.3.5 and `dev`, unchanged since the repository's first commit in 2014:
+
+```c
+case LT: if (x > p->value + tol) return 0;      break;
+case LE: if (x > p->value - tol) return 0;      break;
+case GT: if (x < p->value - tol) return 0;      break;
+case GE: if (x < p->value + tol) return 0;      break;
+```
+
+`tol` is 0.001 in the user's units. `<` passes up to v + tol, but `<=` needs x ≤ v − tol, so the strict operator is the lenient one. Compiled v2.3.5 and `dev`, with junction demand exactly 10 L/s: `< 10` and `> 10` both fire, while `<= 10`, `>= 10` and `<= 10.0005` do not. It matters wherever a value sits exactly on its setting, for example `IF PUMP P1 SETTING >= 1` on a pump at speed 1.0. With a level that moves, it shifts each threshold 1 mm the wrong way. Repair (crosscheck/F6_fix.patch, proved in Stage 16; patched `dev` gives `<` no, `<=` yes, `>` no, `>=` yes, `<= 10.0005` yes):
+
+```c
+case LT: if (x >= p->value - tol) return 0;     break;
+case LE: if (x >  p->value + tol) return 0;     break;
+case GT: if (x <= p->value + tol) return 0;     break;
+case GE: if (x <  p->value - tol) return 0;     break;
+```
+
+Lean caught a gap in the first draft of this repair: with `>` / `<` kept in the strict cases, `<` and `>=` both held at x = v − tol. The seven networks in the EPANET repository contain no rules, so their results are unchanged by the repair.
+
+**Observation, not a finding — FIFO tank.** When a FIFO tank drains to a zero minimum, the quality solver keeps 0.0001 m³ in its segment after the hydraulic volume reaches 0 (crosscheck/fifo_output.txt, v2.3.5 and `dev`). The cause is the tank snap to empty, which is not passed on to the segments. Separately, `tankmix3` never shortens or removes the last segment once it is used up. Neither is large enough to matter. The FIFO/LIFO overflow bug is review WQ-03.
+
 ## What this does not show
 
 - `log`, `pow` and `sqrt` are abstract. Theorems take the relations the C code writes down as hypotheses. The numeric constants are checked in double precision (`crosscheck/crosscheck.py`), not in Lean.
 - Stage 1 positivity assumes fa ≥ 1/25 and 0 < fb ≤ 2fa. These are checked numerically for relative roughness 0–0.2, with fb > 0 up to 3.
 - Rationals, not IEEE doubles. Rounding is not modelled, except for the NaN behaviour in Stage 5.
 - The uniqueness theorem covers links whose head loss strictly increases. It does not cover PRV/PSV/FCV, check valves, closed links, or tank and rule dynamics. It says nothing about GGA convergence, only that the answer is unique.
-- Not yet modelled: FIFO/LIFO tanks (review WQ-03), wall reactions and Michaelis-Menten kinetics (whose CL − C / CL + C convention matches InfoWorks WS Pro's documentation), PDA convergence (review SIM-14 covers its known defect), tank volume curves, rule premises on node and link values (checkvalue).
+- Not yet modelled in Lean: FIFO/LIFO tank models (review WQ-03; a numeric check is in crosscheck), wall reactions and Michaelis-Menten kinetics (whose CL − C / CL + C convention matches InfoWorks WS Pro's documentation), PDA convergence tests, tank volume curves.
 
 ## Layout
 
@@ -136,13 +161,15 @@ Epanet23Lean/S12_Reactions         Stage 12
 Epanet23Lean/S13_Transport         Stage 13
 Epanet23Lean/S14_EventTiming       Stage 14
 Epanet23Lean/S15_Rules             Stage 15
+Epanet23Lean/S16_RuleCompare       Stage 16
+Epanet23Lean/S17_PdaDemand         Stage 17
 Audit.lean                         axiom audit
-crosscheck/                        constants, hypothesis ranges, pump step size, leakage, PCV and rule C harnesses + .inp files, outputs for v2.3, v2.3.5 and dev
+crosscheck/                        constants, hypothesis ranges, pump step size, leakage, PCV, rule, comparison and FIFO C harnesses + .inp files, outputs for v2.3, v2.3.5 and dev, F6_fix.patch
 ```
 
 ## AI use
 
-Built with Claude, Anthropic's AI model, in December 2026, under the direction of Robert (Bob) Dickinson, who chose the target (EPANET 2.3) and the Lean approach used in his SWMM work. Responsibility for the work is his. Claude chose the theorems and read the EPANET 2.3 source. It wrote all the Lean code, the numeric cross-check, the C harnesses and the test networks, and it checked every finding against the 2.3.x release tags, the dev branch and the epanet-js code review. It also wrote this text. The proofs are machine-checked by the Lean kernel. The cross-check numbers come from running the code. The match between each Lean model and the C lines it cites rests on Claude's reading of the source: no person has yet checked those correspondences line by line. F1 and F5 have not been raised with the EPANET maintainers.
+Built with Claude, Anthropic's AI model, in December 2026, under the direction of Robert (Bob) Dickinson, who chose the target (EPANET 2.3) and the Lean approach used in his SWMM work. Responsibility for the work is his. Claude chose the theorems and read the EPANET 2.3 source. It wrote all the Lean code, the numeric cross-check, the C harnesses and the test networks, and it checked every finding against the 2.3.x release tags, the dev branch and the epanet-js code review. It also wrote this text. The proofs are machine-checked by the Lean kernel. The cross-check numbers come from running the code. The match between each Lean model and the C lines it cites rests on Claude's reading of the source: no person has yet checked those correspondences line by line. F1, F5 and F6 have not been raised with the EPANET maintainers.
 
 ## License
 

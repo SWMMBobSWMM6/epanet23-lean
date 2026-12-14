@@ -27,3 +27,8 @@ import Epanet23Lean
 #print axioms Epanet23.Rules.exactly_once
 #print axioms Epanet23.Rules.start_time_never_hit
 #print axioms Epanet23.Rules.resolve_max
+#print axioms Epanet23.RuleCompare.stock_at_setting
+#print axioms Epanet23.RuleCompare.fixed_exclusive
+#print axioms Epanet23.RuleCompare.fixed_exact_away
+#print axioms Epanet23.PdaDemand.hloss_is_inverted_wagner
+#print axioms Epanet23.PdaDemand.sim14_mismatch

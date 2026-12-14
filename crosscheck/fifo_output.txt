@@ -1,0 +1,16 @@
+== v235
+t= 3000 s  hydraulic V=  9.2701 m3  segment V=  9.2701 m3  segs=1  tank C=1.0000
+t= 3300 s  hydraulic V=  6.2701 m3  segment V=  6.2701 m3  segs=1  tank C=1.0000
+t= 3600 s  hydraulic V=  3.2701 m3  segment V=  3.2701 m3  segs=1  tank C=1.0000
+t= 3900 s  hydraulic V=  0.2701 m3  segment V=  0.2701 m3  segs=1  tank C=1.0000
+t= 3927 s  hydraulic V=  0.0001 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000
+t= 4227 s  hydraulic V=  0.0000 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000
+t= 4527 s  hydraulic V=  0.0000 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000
+== vdev
+t= 3000 s  hydraulic V=  9.2701 m3  segment V=  9.2701 m3  segs=1  tank C=1.0000
+t= 3300 s  hydraulic V=  6.2701 m3  segment V=  6.2701 m3  segs=1  tank C=1.0000
+t= 3600 s  hydraulic V=  3.2701 m3  segment V=  3.2701 m3  segs=1  tank C=1.0000
+t= 3900 s  hydraulic V=  0.2701 m3  segment V=  0.2701 m3  segs=1  tank C=1.0000
+t= 3927 s  hydraulic V=  0.0000 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000
+t= 4227 s  hydraulic V=  0.0000 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000
+t= 4527 s  hydraulic V=  0.0000 m3  segment V=  0.0001 m3  segs=1  tank C=1.0000

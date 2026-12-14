@@ -1,0 +1,21 @@
+[TITLE]
+EPANET 2.3 Lean cross-check: FIFO tank drained to empty (SI)
+[JUNCTIONS]
+J1  0  10
+[TANKS]
+;ID Elev InitLvl MinLvl MaxLvl Diam MinVol
+T1  20   2       0      5      5    0
+[PIPES]
+P1  T1  J1  100  150  130  0  Open
+[MIXING]
+T1  FIFO
+[QUALITY]
+T1  1.0
+[OPTIONS]
+Units LPS
+Quality Chlorine mg/L
+[TIMES]
+Duration 2:00
+Hydraulic Timestep 0:05
+Quality Timestep 0:01
+[END]

@@ -14,3 +14,5 @@ import Epanet23Lean.S12_Reactions
 import Epanet23Lean.S13_Transport
 import Epanet23Lean.S14_EventTiming
 import Epanet23Lean.S15_Rules
+import Epanet23Lean.S16_RuleCompare
+import Epanet23Lean.S17_PdaDemand

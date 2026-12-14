@@ -1,0 +1,21 @@
+== v235
+t=360 s, J1 demand = 10.000000 L/s
+IF DEMAND <  10      -> rule fired? YES (pipe closed)
+IF DEMAND <= 10      -> rule fired? no
+IF DEMAND >  10      -> rule fired? YES (pipe closed)
+IF DEMAND >= 10      -> rule fired? no
+IF DEMAND <= 10.0005 -> rule fired? no
+== vdev
+t=360 s, J1 demand = 10.000000 L/s
+IF DEMAND <  10      -> rule fired? YES (pipe closed)
+IF DEMAND <= 10      -> rule fired? no
+IF DEMAND >  10      -> rule fired? YES (pipe closed)
+IF DEMAND >= 10      -> rule fired? no
+IF DEMAND <= 10.0005 -> rule fired? no
+== dev + F6 repair
+t=360 s, J1 demand = 10.000000 L/s
+IF DEMAND <  10      -> rule fired? no
+IF DEMAND <= 10      -> rule fired? YES (pipe closed)
+IF DEMAND >  10      -> rule fired? no
+IF DEMAND >= 10      -> rule fired? YES (pipe closed)
+IF DEMAND <= 10.0005 -> rule fired? YES (pipe closed)

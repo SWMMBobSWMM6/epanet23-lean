@@ -1,0 +1,17 @@
+--- vdev/src/rules.c	2026-10-26 18:07:14.000000000 +0500
++++ vfix/src/rules.c	2026-12-14 17:57:41.855026094 +0500
+@@ -1178,10 +1178,10 @@
+     {
+       case EQ: if (ABS(x - p->value) > tol) return 0; break;
+       case NE: if (ABS(x - p->value) < tol) return 0; break;
+-      case LT: if (x > p->value + tol) return 0;      break;
+-      case LE: if (x > p->value - tol) return 0;      break;
+-      case GT: if (x < p->value - tol) return 0;      break;
+-      case GE: if (x < p->value + tol) return 0;      break;
++      case LT: if (x >= p->value - tol) return 0;     break;
++      case LE: if (x >  p->value + tol) return 0;     break;
++      case GT: if (x <= p->value + tol) return 0;     break;
++      case GE: if (x <  p->value - tol) return 0;     break;
+     }
+     return 1;
+ }
