@@ -1,0 +1,5 @@
+name = "Epanet23Lean"
+defaultTargets = ["Epanet23Lean"]
+
+[[lean_lib]]
+name = "Epanet23Lean"

@@ -1,0 +1,20 @@
+[TITLE]
+EPANET 2.3 Lean cross-check: PCV setting above the last curve point (SI)
+[JUNCTIONS]
+J1  0  60
+N1  0  0
+[RESERVOIRS]
+R1  50
+[PIPES]
+P1  R1  N1  10  300  130  0  Open
+[VALVES]
+;ID N1 N2 Diam Type Setting MinorLoss Curve
+V1  N1  J1  300  PCV  90  5  VCURVE
+[CURVES]
+VCURVE  0   0
+VCURVE  40  10
+VCURVE  80  50
+[OPTIONS]
+Units LPS
+Headloss H-W
+[END]

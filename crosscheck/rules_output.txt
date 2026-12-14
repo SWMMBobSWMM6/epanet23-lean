@@ -1,0 +1,15 @@
+== SYSTEM TIME = 0 / = 1 test, v2.3.5
+t=     0 s  P1 flow   5.000  P2 flow   5.000
+t=  3600 s  P1 flow  10.000  P2 flow   0.000
+t=  7200 s  P1 flow  10.000  P2 flow   0.000
+t= 10800 s  P1 flow  10.000  P2 flow   0.000
+== same, dev
+t=     0 s  P1 flow   5.000  P2 flow   5.000
+t=  3600 s  P1 flow  10.000  P2 flow   0.000
+t=  7200 s  P1 flow  10.000  P2 flow   0.000
+t= 10800 s  P1 flow  10.000  P2 flow   0.000
+== SYSTEM TIME < 1 test, v2.3.5
+t=     0 s  P1 flow   5.000
+t=   360 s  P1 flow   0.000
+t=  3600 s  P1 flow   0.000
+t=  7200 s  P1 flow   0.000

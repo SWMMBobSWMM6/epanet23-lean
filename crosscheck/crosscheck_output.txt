@@ -1,0 +1,15 @@
+== Stage 1 constant relations (double precision) ==
+A8 - 5.74*(pi/4)^0.9   = 8.88e-16
+AB - A8/A1^0.9         = 8.67e-19   (y1 at Re=4000 equals AB)
+AA - 1.8*A9            = 0.00e+00
+AC - AA*AB             = 0.00e+00   (so AC = 1.8*A9*AB)
+A9 + 2/ln10            = -1.11e-16
+
+== Stage 1 hypotheses fa >= 1/25, 0 < fb <= 2 fa, over relative roughness e ==
+min fa over e in [0,0.2]: 0.04055  (>= 0.04: True)
+fb > 0 for relative roughness e < 3.0000
+fb <= 2fa for all e in [0,0.2]: True
+
+== Stage 2 pump step, Net1 pump (1-point curve 1500 gpm @ 250 ft) ==
+RQtol=1e-07: n=1.99998 R=7.4614 ft/cfs^n  switch flow q*=6.698e-09 cfs  step=3.349e-16 ft  window (3.349e-09, 6.698e-09) cfs
+RQtol=0.001: n=1.99998 R=7.4614 ft/cfs^n  switch flow q*=6.700e-05 cfs  step=3.350e-08 ft  window (3.350e-05, 6.700e-05) cfs

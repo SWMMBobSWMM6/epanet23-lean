@@ -1,0 +1,6 @@
+runH err 0  iterations? relerr 1.49e-06
+J1 pressure 162.5661 ft  qref 0.18716  qtest 1.872e-01 cfs  stock test fails? 0  guarded qref 0.18716
+J2 pressure -34.2843 ft  qref -nan  qtest -6.853e-08 cfs  stock test fails? 0  guarded qref 0
+leakagehasconverged() = 1
+after setting J2 qfa = 10 cfs (absurd): leakagehasconverged() = 1
+same absurd change at J1 (positive pressure): leakagehasconverged() = 0

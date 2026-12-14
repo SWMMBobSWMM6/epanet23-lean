@@ -1,0 +1,28 @@
+[TITLE]
+EPANET 2.3 Lean cross-check: rule premises on SYSTEM TIME (SI)
+[JUNCTIONS]
+J1  0  10
+[RESERVOIRS]
+R1  50
+[PIPES]
+P1  R1  J1  1000  200  130  0  Open
+P2  R1  J1  1000  200  130  0  Open
+[RULES]
+RULE BEFORE_ONE_HOUR
+IF SYSTEM TIME < 1
+THEN PIPE P1 STATUS IS CLOSED
+
+RULE AT_ONE_HOUR
+IF SYSTEM TIME = 5
+THEN PIPE P2 STATUS IS CLOSED
+[TIMES]
+Duration 3:00
+Hydraulic Timestep 1:00
+Rule Timestep 0:06
+Report Timestep 1:00
+[REPORT]
+Links P1 P2
+Status Full
+[OPTIONS]
+Units LPS
+[END]

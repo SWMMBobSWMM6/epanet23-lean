@@ -1,0 +1,29 @@
+[TITLE]
+EPANET 2.3 Lean cross-check: leaking junction under negative pressure (SI)
+
+[JUNCTIONS]
+;ID   Elev   Demand
+J1    50     1.0
+J2    110    0.0
+
+[RESERVOIRS]
+R1    100
+
+[PIPES]
+;ID  N1  N2  Length  Diam  Rough  MinorLoss  Status
+P1   R1  J1  1000    200   100    0          Open
+P2   J1  J2  1000    150   100    0          Open
+
+[LEAKAGE]
+;Pipe  LeakArea  LeakExpansion
+P1     5.0       0.05
+P2     5.0       0.05
+
+[OPTIONS]
+Units      LPS
+Headloss   H-W
+
+[TIMES]
+Duration 0
+
+[END]
