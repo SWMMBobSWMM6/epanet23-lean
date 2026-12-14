@@ -1,0 +1,10 @@
+== v2.3.5 (curve: depth 0,2,4,6 m -> volume 0,200,100,300 m3; level = head - 20 m elevation)
+t=    0 s  level 3.000 m  volume 150.0 m3
+t=  300 s  level 1.604 m  volume 160.4 m3
+t=  600 s  level 1.713 m  volume 171.3 m3
+t=  900 s  level 1.822 m  volume 182.2 m3
+t= 1200 s  level 1.931 m  volume 193.1 m3
+t= 1500 s  level 5.039 m  volume 203.9 m3
+t= 1800 s  level 5.135 m  volume 213.5 m3
+== dev
+Error 228: invalid volume curve for tank node T1 (run refused)

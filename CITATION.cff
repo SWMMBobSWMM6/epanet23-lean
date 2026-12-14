@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "epanet23-lean: Lean 4 proofs about the hydraulic and water-quality core of EPANET 2.3"
+authors:
+  - family-names: Dickinson
+    given-names: Robert
+abstract: >-
+  Machine-checked Lean 4 models of the EPANET 2.3 engine (OpenWaterAnalytics/EPANET):
+  friction factors, low-flow linearization, barriers, network flow uniqueness,
+  FAVAD leakage, valves, pump curves, tank mixing, reactions, transport, event
+  timing, rule-based controls, pressure-driven demand and tank volume curves,
+  with numeric cross-checks against the compiled v2.3, v2.3.5 and dev code.
+  Built with Claude (Anthropic) under the author's direction; see the README's
+  AI use section.
+repository-code: "https://github.com/SWMMBobSWMM6/epanet23-lean"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-14"
+keywords:
+  - EPANET
+  - Lean 4
+  - formal verification
+  - water distribution
+  - hydraulic modeling

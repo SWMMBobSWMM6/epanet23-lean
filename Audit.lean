@@ -32,3 +32,10 @@ import Epanet23Lean
 #print axioms Epanet23.RuleCompare.fixed_exact_away
 #print axioms Epanet23.PdaDemand.hloss_is_inverted_wagner
 #print axioms Epanet23.PdaDemand.sim14_mismatch
+#print axioms Epanet23.TankCurve.tank_roundtrip
+#print axioms Epanet23.WallAndMM.wall0_limited
+#print axioms Epanet23.WallAndMM.mm_growth
+#print axioms Epanet23.WallAndMM.mm_decay_above_limit
+#print axioms Epanet23.PdaConverged.monotone
+#print axioms Epanet23.FifoLifo.fifo_volume_closes
+#print axioms Epanet23.FifoLifo.fifo_stale_full_discards

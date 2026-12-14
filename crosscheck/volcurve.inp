@@ -1,0 +1,25 @@
+[TITLE]
+EPANET 2.3 Lean cross-check: tank volume curve whose volume falls (SI)
+[JUNCTIONS]
+J1  0  5
+[RESERVOIRS]
+R1  40
+[TANKS]
+;ID Elev InitLvl MinLvl MaxLvl Diam MinVol VolCurve
+T1  20   3       0      6      10   0      VC
+[PIPES]
+P1  R1  T1  500  150  130  0  Open
+P2  T1  J1  500  150  130  0  Open
+[CURVES]
+VC  0  0
+VC  2  200
+VC  4  100
+VC  6  300
+[OPTIONS]
+Units LPS
+[TIMES]
+Duration 0:30
+Hydraulic Timestep 0:05
+[REPORT]
+Nodes T1
+[END]

@@ -16,3 +16,7 @@ import Epanet23Lean.S14_EventTiming
 import Epanet23Lean.S15_Rules
 import Epanet23Lean.S16_RuleCompare
 import Epanet23Lean.S17_PdaDemand
+import Epanet23Lean.S18_TankCurve
+import Epanet23Lean.S19_WallAndMM
+import Epanet23Lean.S20_PdaConverged
+import Epanet23Lean.S21_FifoLifo

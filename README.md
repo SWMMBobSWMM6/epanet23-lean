@@ -3,7 +3,7 @@
 [![Lean proofs](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml/badge.svg)](https://github.com/SWMMBobSWMM6/epanet23-lean/actions/workflows/lean.yml)
 
 Lean 4 proofs about the hydraulic core of **EPANET 2.3** (OpenWaterAnalytics/EPANET, tag `v2.3`).
-Core Lean only, no Mathlib: 18 files, 146 theorems and lemmas, about 2,400 lines. A clean build takes under 10 seconds.
+Core Lean only, no Mathlib: 22 files, 163 theorems and lemmas, about 2,900 lines. A clean build takes about 10 seconds.
 No `sorry`. No axioms beyond Lean's standard three (`propext`, `Classical.choice`, `Quot.sound`); some theorems use fewer or none. `Audit.lean` prints them.
 
 Part of the SWMM-in-Lean set (SWMM 1, EXTRAN III, SWMM 4, SWMM 5, SWMM5+, SWMM 6). This is the first one for the drinking-water engine.
@@ -40,6 +40,10 @@ GitHub Actions (`.github/workflows/lean.yml`) rebuilds every stage on the pinned
 | 15 | `S15_Rules.lean` | `evalpremises`, `checktime`, `onactionlist` (rules.c), `ruletimestep` | The premise loop computes an AND of OR-groups, so OR binds tighter than AND, as the manual states. The early `return FALSE` never changes the answer. Rule-check windows tile the clock, so `SYSTEM TIME = x` fires exactly once for every x after the start. On conflicting actions for a link, the highest priority wins and ties keep the earlier rule. **F5:** the start time is in no window. |
 | 16 | `S16_RuleCompare.lean` | `checkvalue` (rules.c) | **F6:** the tolerance signs are swapped between `<`/`<=` and `>`/`>=`. At the setting, `<` and `>` both hold, while `<=` and `>=` both fail. The repair is a sound comparison: strict implies non-strict, `<` and `>` exclude each other, it is exact outside the ±tol band, and it is proved and run in C. |
 | 17 | `S17_PdaDemand.lean` | `demandheadloss` (hydcoeffs.c) | The PDA virtual link's head loss is exactly the inverted Wagner law, its gradient is the true derivative and positive, and with the barriers it is strictly increasing, so Stage 4's uniqueness covers pressure-driven demands. Review SIM-14's coefficient/update mismatch (v2.3.5) is confirmed. |
+| 18 | `S18_TankCurve.lean` | `tankvolume`, `tankgrade`, `interp` | With depth and volume both strictly increasing, `tankgrade(tankvolume(h)) = h` for every depth on the curve (EPANET's `interp` is modelled loop for loop). v2.3.5 checks only depth order, so a curve whose volume falls is accepted and breaks the round trip: Lean's worked case gives depth 3 → 150 m³ → depth 1.5. **F7** (issue #883) is fixed on dev by `validtankcurve` (PR #941), not yet released. |
+| 19 | `S19_WallAndMM.lean` | `wallrate`, `bulkrate` | The zero-order wall rate has kw's sign and size min(\|kw\|, c·kf), so it is mass-transfer limited and vanishes at c = 0. Michaelis-Menten growth is the saturating kb·c/(CL + c), between 0 and kb. Decay kb·c/(CL − c) stops (rate 0) above CL. At exactly c = CL the TINY guard sends the potential to CL·10⁶; that is outside the documented CL > c precondition. |
+| 20 | `S20_PdaConverged.lean` | `pdaconverged` | The reference demand in the convergence test is Wagner's law with no step at Pmin or Preq. It never divides by zero and never decreases as pressure rises, so a demand that passes is within QTOL of a continuous, monotone law. |
+| 21 | `S21_FifoLifo.lean` | `tankmix3`, `tankmix4` | The volume balance always closes. With the stale hydraulic "full" test, a filling step that fits stores nothing and books vnet as overflow (review WQ-03, confirmed). Testing the segment volume, as the dev repair does, stores it. |
 
 ## Findings and their upstream status
 
@@ -53,6 +57,7 @@ Checked against every 2.3 release tag (v2.3 to v2.3.5, Feb 2026), the `dev` bran
 | F4 | Tank "empty" snap uses V − q | v2.3 – v2.3.5 | fixed, unreleased | Yes, SIM-01 / #936 (fixed by PR #940, 1 Oct 2026) |
 | F5 | No rule is evaluated at the start time; `SYSTEM TIME = 0` never fires | v2.3 – v2.3.5 | **still present** | **No: new** (the manual is silent; may be by design) |
 | F6 | Rule value comparisons: `<`/`<=` and `>`/`>=` tolerances swapped | every version since the 2014 first commit (inherited from 2.0) | **still present** | **No: new** |
+| F7 | Tank volume curve whose volume falls is accepted; level and volume fall out of step | v2.3 – v2.3.5 | fixed, unreleased | Not in the review; issue #883, fixed by Nathan Suttie's PR #941 (0ff929c, 30 Sep 2026) |
 
 **F1 — pump low-flow branch (hydcoeffs.c 890-898).** The code as it stands in v2.3.5 and `dev`:
 
@@ -138,6 +143,15 @@ case GE: if (x <  p->value - tol) return 0;     break;
 
 Lean caught a gap in the first draft of this repair: with `>` / `<` kept in the strict cases, `<` and `>=` both held at x = v − tol. The seven networks in the EPANET repository contain no rules, so their results are unchanged by the repair.
 
+**F7 — tank volume curves (validate.c, issue #883).** v2.3.5 checks that a volume curve's depths increase (error 230) and that the tank's levels lie on the curve (error 225), but not that volume increases with depth. `tankgrade` inverts `tankvolume` by calling `interp` with the columns swapped:
+
+```c
+v = interp(curve->Npts, curve->X, curve->Y, y) / pr->Ucf[VOLUME];   // tankvolume
+y = interp(curve->Npts, curve->Y, curve->X, v * pr->Ucf[VOLUME]);   // tankgrade
+```
+
+Compiled v2.3.5, SI, curve depth 0/2/4/6 m → volume 0/200/100/300 m³, tank filling from 3 m: the volume rises 150 → 213.5 m³ while the level falls to 1.60 m, then jumps to 5.04 m once the volume passes 200 m³ (crosscheck/volcurve_output.txt). `dev` refuses the file with `Error 228: invalid volume curve for tank node T1`. Stage 18 proves that dev's condition, both columns strictly increasing, is exactly what makes the round trip exact. (Note for anyone repeating this: v2.3.5's `EN_TANKLEVEL` returns the initial-level setting, so read the current level as head − elevation.)
+
 **Observation, not a finding — FIFO tank.** When a FIFO tank drains to a zero minimum, the quality solver keeps 0.0001 m³ in its segment after the hydraulic volume reaches 0 (crosscheck/fifo_output.txt, v2.3.5 and `dev`). The cause is the tank snap to empty, which is not passed on to the segments. Separately, `tankmix3` never shortens or removes the last segment once it is used up. Neither is large enough to matter. The FIFO/LIFO overflow bug is review WQ-03.
 
 ## What this does not show
@@ -146,7 +160,7 @@ Lean caught a gap in the first draft of this repair: with `>` / `<` kept in the 
 - Stage 1 positivity assumes fa ≥ 1/25 and 0 < fb ≤ 2fa. These are checked numerically for relative roughness 0–0.2, with fb > 0 up to 3.
 - Rationals, not IEEE doubles. Rounding is not modelled, except for the NaN behaviour in Stage 5.
 - The uniqueness theorem covers links whose head loss strictly increases. It does not cover PRV/PSV/FCV, check valves, closed links, or tank and rule dynamics. It says nothing about GGA convergence, only that the answer is unique.
-- Not yet modelled in Lean: FIFO/LIFO tank models (review WQ-03; a numeric check is in crosscheck), wall reactions and Michaelis-Menten kinetics (whose CL − C / CL + C convention matches InfoWorks WS Pro's documentation), PDA convergence tests, tank volume curves.
+- Not modelled: the GGA linear solver itself (sparse Cholesky, node reordering), water-quality source types and the Lagrangian step-size choice, energy and cost reporting, the input parser, the toolkit API, and the binary output file. FIFO/LIFO is modelled at the volume-bookkeeping level, not segment by segment.
 
 ## Layout
 
@@ -169,8 +183,12 @@ Epanet23Lean/S14_EventTiming       Stage 14
 Epanet23Lean/S15_Rules             Stage 15
 Epanet23Lean/S16_RuleCompare       Stage 16
 Epanet23Lean/S17_PdaDemand         Stage 17
+Epanet23Lean/S18_TankCurve         Stage 18
+Epanet23Lean/S19_WallAndMM         Stage 19
+Epanet23Lean/S20_PdaConverged      Stage 20
+Epanet23Lean/S21_FifoLifo          Stage 21
 Audit.lean                         axiom audit
-crosscheck/                        constants, hypothesis ranges, pump step size, leakage, PCV, rule, comparison and FIFO C harnesses + .inp files, outputs for v2.3, v2.3.5 and dev, F6_fix.patch
+crosscheck/                        constants, hypothesis ranges, pump step size, leakage, PCV, rule, comparison, FIFO and volume-curve C harnesses + .inp files, outputs for v2.3, v2.3.5 and dev, F6_fix.patch
 ```
 
 ## AI use
